@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto-Sliding Image Gallery</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Arial", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .gallery-container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        max-width: 600px;
+        width: 90%;
+      }
+
+      .gallery {
+        position: relative;
+        width: 100%;
+        height: 400px;
+        overflow: hidden;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        margin-bottom: 2rem;
+      }
+
+      .gallery img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+      }
+
+      .gallery img.active {
+        opacity: 1;
+      }
+
+      .gallery-info {
+        text-align: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .image-title {
+        font-size: 1.4rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .image-counter {
+        font-size: 1rem;
+        opacity: 0.8;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .download-btn {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .download-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+      }
+
+      .nav-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+      }
+
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        margin: 1rem 0;
+        overflow: hidden;
+      }
+
+      .progress {
+        height: 100%;
+        background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        width: 0%;
+        transition: width 0.1s linear;
+        border-radius: 2px;
+      }
+
+      .footer {
+        margin-top: 2rem;
+        text-align: center;
+        opacity: 0.7;
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 2rem;
+        }
+
+        .gallery {
+          height: 300px;
+        }
+
+        .controls {
+          flex-direction: column;
+          gap: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🖼️ Auto-Sliding Gallery</h1>
+      <p>Beautiful images changing every 4 seconds</p>
+    </div>
+
+    <div class="gallery-container">
+      <div class="gallery" id="gallery">
+        <img
+          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop"
+          alt="Mountain Landscape"
+          class="active"
+          data-title="Mountain Landscape"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&h=600&fit=crop"
+          alt="Forest Lake"
+          data-title="Forest Lake"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&h=600&fit=crop"
+          alt="Desert Sunset"
+          data-title="Desert Sunset"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&h=600&fit=crop"
+          alt="Ocean Waves"
+          data-title="Ocean Waves"
+        />
+        <img
+          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop"
+          alt="City Skyline"
+          data-title="City Skyline"
+        />
+      </div>
+
+      <div class="gallery-info">
+        <div class="image-title" id="imageTitle">Mountain Landscape</div>
+        <div class="image-counter" id="imageCounter">1 / 5</div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <div class="controls">
+        <button class="nav-btn" onclick="previousImage()">←</button>
+        <button class="download-btn" onclick="downloadImage()">
+          📥 Download Image
+        </button>
+        <button class="nav-btn" onclick="nextImage()">→</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Created by Atharva Nile • Auto-sliding every 4 seconds</p>
+    </div>
+
+    <script>
+      let currentImageIndex = 0;
+      let images = document.querySelectorAll("#gallery img");
+      let totalImages = images.length;
+      let slideInterval;
+      let progressInterval;
+
+      function updateGallery() {
+        // Remove active class from all images
+        images.forEach((img) => img.classList.remove("active"));
+
+        // Add active class to current image
+        images[currentImageIndex].classList.add("active");
+
+        // Update title and counter
+        document.getElementById("imageTitle").textContent =
+          images[currentImageIndex].dataset.title;
+        document.getElementById("imageCounter").textContent = `${
+          currentImageIndex + 1
+        } / ${totalImages}`;
+      }
+
+      function nextImage() {
+        currentImageIndex = (currentImageIndex + 1) % totalImages;
+        updateGallery();
+        resetProgress();
+      }
+
+      function previousImage() {
+        currentImageIndex = (currentImageIndex - 1 + totalImages) % totalImages;
+        updateGallery();
+        resetProgress();
+      }
+
+      function downloadImage() {
+        const currentImg = images[currentImageIndex];
+        const imageUrl = currentImg.src;
+        const imageName =
+          currentImg.dataset.title.replace(/\s+/g, "_") + ".jpg";
+
+        // Create a temporary anchor element to trigger download
+        const link = document.createElement("a");
+        link.href = imageUrl;
+        link.download = imageName;
+        link.target = "_blank";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function updateProgress() {
+        const progressBar = document.getElementById("progress");
+        let width = 0;
+
+        progressInterval = setInterval(() => {
+          width += 2.5; // 100% / 40 = 2.5% per 100ms for 4 seconds
+          progressBar.style.width = width + "%";
+
+          if (width >= 100) {
+            clearInterval(progressInterval);
+          }
+        }, 100);
+      }
+
+      function resetProgress() {
+        clearInterval(progressInterval);
+        document.getElementById("progress").style.width = "0%";
+        updateProgress();
+      }
+
+      function startSlideshow() {
+        slideInterval = setInterval(nextImage, 4000);
+        updateProgress();
+      }
+
+      function stopSlideshow() {
+        clearInterval(slideInterval);
+        clearInterval(progressInterval);
+      }
+
+      // Initialize the gallery
+      updateGallery();
+      startSlideshow();
+
+      // Pause slideshow when user hovers over gallery
+      document
+        .getElementById("gallery")
+        .addEventListener("mouseenter", stopSlideshow);
+      document
+        .getElementById("gallery")
+        .addEventListener("mouseleave", startSlideshow);
+
+      // Handle visibility change to pause/resume when tab is not active
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          stopSlideshow();
+        } else {
+          startSlideshow();
+        }
+      });
+    </script>
+  </body>
+</html>
